@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+  CampusGrid · index.html
+  College Asset Management System — Usability Design of Software Applications
+================================================================================
+
+  (a) WHAT THIS FILE DOES
+      The static "skeleton" of the app. It declares every persistent region of
+      the interface. The views themselves (Overview, Spatial Lab Map, Asset
+      Inventory, Quick Checkout) are rendered into their <section> containers by
+      app.js. No build step, no framework: double-click this file or open it with
+      VS Code's Live Server.
+
+  (b) KEY SECTIONS
+      1. <svg> icon sprite ............ one inline set of icons, reused via <use>
+      1b. #login ...................... sign-in screen with two demo accounts
+      2. .topbar ...................... brand, global search, Inspector switch,
+                                        role switcher
+      3. .tabs ........................ lateral top-level navigation (desktop)
+      4. .signpost-bar ................ breadcrumb + "recent places" trail
+      5. <main> ....................... the four view containers
+      6. #drawer ...................... modeless right-hand slide-over panel
+      7. #confirmDialog ............... the ONLY modal — destructive actions
+      8. #undoDock + #toaster ......... undo/redo controls and closure feedback
+      9. .bottom-bar .................. thumb-zone navigation (mobile only)
+
+  (c) USABILITY PRINCIPLES DEMONSTRATED HERE
+      - Navigation signposts: "Where am I?" (breadcrumb + active tab),
+        "Where have I been?" (recent trail), "Where else can I go?" (tabs).
+      - Forward navigation bypass: global search, focus it with the "/" key.
+      - Flat hierarchy: four top-level destinations, every action 1–2 clicks.
+      - Modeless vs. modal: the drawer has no backdrop and never traps focus;
+        the <dialog> is reserved for irreversible actions (software seatbelt).
+      - Usable security: role switcher, secure by default, no password nagging.
+      - Mobile "Rule of Thumb": primary navigation moves to the bottom bar.
+      - Elements tagged with data-principle="…" get a floating callout badge
+        when Professor / Usability Inspector Mode is switched on.
+================================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="CampusGrid — a college asset management system built to demonstrate usability design principles.">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>CampusGrid — College Asset Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- 1. ICON SPRITE ———————————————————————————————————————————————— -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H4v16h6"/><path d="m15 8 4 4-4 4M19 12H9"/></symbol>
+      <symbol id="i-in" viewBox="0 0 24 24"><path d="M14 4h6v16h-6"/><path d="m10 8 4 4-4 4M4 12h10"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-inspect" viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><circle cx="12" cy="12" r="3.5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- 1b. SIGN-IN SCREEN — shown until someone signs in ———————————————— -->
+  <div class="login" id="login" hidden>
+    <form class="login-card" id="loginForm" novalidate data-principle="sign-in" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-text">
+          <strong>CampusGrid</strong>
+          <small>Institute Asset Registry</small>
+        </span>
+      </div>
+
+      <div class="login-head">
+        <h1 id="loginTitle">Sign in</h1>
+        <p class="muted">Enter your username and password to continue.</p>
+      </div>
+
+
+      <label class="field" id="loginUserField">
+        <span class="field-label">Username</span>
+        <input type="text" id="loginUser" class="input" autocomplete="username" autocapitalize="none" spellcheck="false">
+      </label>
+      <label class="field" id="loginPassField">
+        <span class="field-label">Password</span>
+        <span class="pw-wrap">
+          <input type="password" id="loginPass" class="input" autocomplete="current-password">
+          <button type="button" class="link-btn pw-toggle" id="pwToggle" aria-pressed="false">Show</button>
+        </span>
+      </label>
+      <div class="login-msg" id="loginMsg" role="alert"></div>
+
+      <button type="submit" class="btn btn-primary login-submit">
+        <svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Sign in
+      </button>
+      <fieldset class="login-accounts">
+        <legend class="login-divider"><span>Demo accounts · click one to fill in</span></legend>
+        <label class="account">
+          <input type="radio" name="loginAccount" value="admin">
+          <span class="avatar">RL</span>
+          <span class="account-text">
+            <strong>R. Lakshmi</strong>
+            <small>Lab Admin · Full Access</small>
+            <code class="tag-inline">lakshmi / admin123</code>
+          </span>
+        </label>
+        <label class="account">
+          <input type="radio" name="loginAccount" value="faculty">
+          <span class="avatar avatar--amber">AI</span>
+          <span class="account-text">
+            <strong>Dr. Ananya Iyer</strong>
+            <small>Faculty · Borrow Only</small>
+            <code class="tag-inline">ananya / faculty123</code>
+          </span>
+        </label>
+      </fieldset>
+      <p class="hint login-foot">Demo only — no server. Your session and data stay in this browser.</p>
+    </form>
+  </div>
+
+  <!-- 2. TOP BAR ————————————————————————————————————————————————————— -->
+  <header class="topbar">
+    <a class="brand" href="#overview" data-nav="overview" aria-label="CampusGrid home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text">
+        <strong>CampusGrid</strong>
+        <small>Institute Asset Registry</small>
+      </span>
+    </a>
+
+    <div class="search" data-principle="bypass">
+      <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="globalSearch" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Jump to any asset, tag or person…"
+             role="combobox" aria-expanded="false" aria-controls="searchResults"
+             aria-autocomplete="list" aria-label="Search assets">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      <div id="searchResults" class="search-results" role="listbox" hidden></div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="switch" title="Professor / Usability Inspector Mode">
+        <input type="checkbox" id="inspectorToggle" role="switch" aria-label="Professor / Usability Inspector Mode">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-text">
+          <svg class="ico" aria-hidden="true"><use href="#i-inspect"/></svg>
+          <span class="switch-label">Inspector</span>
+        </span>
+      </label>
+
+      <div class="role" data-principle="secure-default">
+        <svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>
+        <label class="sr-only" for="roleSelect">Signed-in role</label>
+        <select id="roleSelect">
+          <option value="admin">Lab Admin — Full Access</option>
+          <option value="faculty">Faculty — Borrow Only</option>
+        </select>
+      </div>
+
+      <button type="button" class="icon-btn" id="signOutBtn" aria-label="Sign out" title="Sign out">
+        <svg class="ico" aria-hidden="true"><use href="#i-out"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3. LATERAL NAVIGATION (desktop / tablet) —————————————————————— -->
+  <nav class="tabs" aria-label="Primary" data-principle="lateral">
+    <button class="tab" data-nav="overview"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></button>
+    <button class="tab" data-nav="map"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span>Spatial Lab Map</span></button>
+    <button class="tab" data-nav="inventory"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span>Asset Inventory</span></button>
+    <button class="tab" data-nav="checkout"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span>Quick Checkout</span></button>
+  </nav>
+
+  <!-- 4. SIGNPOSTS: Where am I? / Where have I been? ——————————————— -->
+  <div class="signpost-bar">
+    <div class="signpost" data-principle="signpost">
+      <span class="here-badge" id="hereBadge"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>You are here</span></span>
+      <nav aria-label="Breadcrumb"><ol class="crumbs" id="breadcrumbs"></ol></nav>
+    </div>
+    <div class="trail" data-principle="trail">
+      <span class="trail-label"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Recent</span>
+      <div class="trail-chips" id="trail"></div>
+    </div>
+  </div>
+
+  <!-- 5. VIEWS (rendered by app.js) ————————————————————————————————— -->
+  <main id="main" class="main" tabindex="-1">
+    <section class="view" id="view-overview"  data-view="overview"  aria-label="Overview"></section>
+    <section class="view" id="view-map"       data-view="map"       aria-label="Spatial Lab Map" hidden></section>
+    <section class="view" id="view-inventory" data-view="inventory" aria-label="Asset Inventory" hidden></section>
+    <section class="view" id="view-checkout"  data-view="checkout"  aria-label="Quick Checkout" hidden></section>
+
+    <footer class="footer">
+      <span>CampusGrid · a usability-design teaching build · all data lives in this browser only.</span>
+      <span class="footer-keys"><kbd>/</kbd> search · <kbd class="mod-key">Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd class="mod-key">Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo · <kbd>Esc</kbd> close panel</span>
+      <button class="link-btn" id="resetDemo" type="button">Reset demo data</button>
+    </footer>
+  </main>
+
+  <!-- 6. MODELESS DRAWER — no backdrop, no focus trap ———————————————— -->
+  <aside id="drawer" class="drawer" aria-labelledby="drawerTitle" aria-hidden="true" data-principle="modeless">
+    <div class="drawer-head">
+      <div class="drawer-titles">
+        <p class="eyebrow" id="drawerEyebrow"></p>
+        <h2 id="drawerTitle">Details</h2>
+      </div>
+      <button class="icon-btn" id="drawerClose" type="button" aria-label="Close panel (Esc)" title="Close (Esc)">
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- 7. THE ONLY MODAL — software seatbelt for irreversible actions —— -->
+  <dialog id="confirmDialog" class="dialog" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+    <form method="dialog" id="confirmForm" class="dialog-inner">
+      <div class="dialog-icon"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></div>
+      <h2 id="confirmTitle">Decommission this asset?</h2>
+      <div id="confirmBody" class="dialog-body"></div>
+      <label class="field">
+        <span class="field-label">Type <code class="tag-inline" id="confirmTagHint"></code> to confirm</span>
+        <input type="text" id="confirmInput" class="input mono" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost" id="confirmCancel" autofocus>Keep asset</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="confirmOk" disabled>
+          <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>Decommission
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 8. UNDO DOCK + TOASTS ————————————————————————————————————————— -->
+  <div class="undo-dock" id="undoDock" data-principle="undo">
+    <button type="button" class="undo-btn" id="undoBtn" disabled>
+      <svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>
+      <span class="undo-text"><span>Undo</span><small id="undoLabel">Nothing to undo</small></span>
+      <kbd id="undoKbd">Ctrl Z</kbd>
+    </button>
+    <span class="undo-count" id="undoCount" title="Steps you can undo">0</span>
+    <button type="button" class="icon-btn" id="redoBtn" aria-label="Redo" title="Redo" disabled>
+      <svg class="ico" aria-hidden="true"><use href="#i-redo"/></svg>
+    </button>
+  </div>
+  <div class="toaster" id="toaster" role="status" aria-live="polite"></div>
+
+  <!-- 9. THUMB-ZONE NAVIGATION (mobile) ———————————————————————————— -->
+  <nav class="bottom-bar" aria-label="Primary (mobile)" data-principle="rule-of-thumb">
+    <button class="bb-item" data-nav="overview"><svg class="ico" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></button>
+    <button class="bb-item" data-nav="map"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span>Lab Map</span></button>
+    <button class="bb-item" data-nav="inventory"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span>Inventory</span></button>
+    <button class="bb-item" data-nav="checkout"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span>Checkout</span></button>
+  </nav>
+
+  <noscript><p class="noscript">CampusGrid needs JavaScript turned on to run.</p></noscript>
+</body>
+</html>
